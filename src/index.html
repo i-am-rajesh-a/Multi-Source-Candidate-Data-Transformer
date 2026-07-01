@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Data Transformer - Dashboard</title>
+    <!-- Modern typography from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #0b0f19;
+            --bg-surface: rgba(22, 29, 49, 0.7);
+            --bg-card: rgba(30, 41, 69, 0.45);
+            --border-glow: rgba(99, 102, 241, 0.2);
+            --border-glow-hover: rgba(99, 102, 241, 0.4);
+            
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-glow: rgba(99, 102, 241, 0.35);
+            
+            --secondary: #10b981;
+            --secondary-hover: #059669;
+            --secondary-glow: rgba(16, 185, 129, 0.25);
+            
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --font-display: 'Outfit', 'Space Grotesk', sans-serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* App Layout */
+        .app-container {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            min-height: 100vh;
+            height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            background: rgba(15, 23, 42, 0.8);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #fff;
+        }
+
+        .logo-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Inputs List */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .input-item:hover {
+            border-color: var(--border-glow-hover);
+            background: rgba(30, 41, 69, 0.65);
+            transform: translateX(4px);
+        }
+
+        .input-item.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.08);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.1);
+        }
+
+        .checkbox-custom {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 2px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .input-item.selected .checkbox-custom {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .checkbox-custom svg {
+            width: 12px;
+            height: 12px;
+            fill: #fff;
+            display: none;
+        }
+
+        .input-item.selected .checkbox-custom svg {
+            display: block;
+        }
+
+        .file-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .source-tag {
+            font-size: 0.65rem;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tag-sample { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .tag-upload { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+
+        /* Upload Area */
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        .upload-zone svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-secondary);
+            margin-bottom: 8px;
+            transition: var(--transition-smooth);
+        }
+
+        .upload-zone:hover svg {
+            fill: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .upload-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .upload-subtext {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Config Panel */
+        .config-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .config-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-tiny {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-tiny:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .config-editor-container {
+            position: relative;
+        }
+
+        .config-editor {
+            width: 100%;
+            height: 180px;
+            background: #090d16;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            color: #34d399;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 12px;
+            resize: vertical;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .config-editor:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.15);
+        }
+
+        .config-status {
+            font-size: 0.75rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .config-status.error {
+            color: var(--danger);
+            display: block;
+        }
+
+        .config-status.valid {
+            color: var(--secondary);
+            display: block;
+        }
+
+        /* Run Button */
+        .btn-run {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px var(--primary-glow);
+            margin-top: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-run:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-run:active {
+            transform: translateY(0);
+        }
+
+        .btn-run:disabled {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading .spinner {
+            display: block;
+        }
+
+        .loading .btn-run-text {
+            visibility: hidden;
+        }
+
+        /* Main Workspace */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header Bar */
+        .header-bar {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .pipeline-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--secondary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--secondary);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        /* Tabs and View Switching */
+        .tab-bar {
+            display: flex;
+            gap: 16px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 8px 16px;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition-smooth);
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -17px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Tab Content Panel */
+        .workspace-panel {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .tab-panel {
+            display: none;
+            height: 100%;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Welcome view (Initial state) */
+        .welcome-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            gap: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid var(--border-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .welcome-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: currentColor;
+        }
+
+        .welcome-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .welcome-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Profile List & Cards */
+        .profiles-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .profile-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .profile-card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 16px;
+        }
+
+        .profile-header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .candidate-name {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .candidate-headline {
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .profile-header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Confidence Meter */
+        .confidence-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .confidence-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+
+        .confidence-badge {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .conf-high { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .conf-med { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .conf-low { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+        /* Candidate Details Grid */
+        .details-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+        }
+
+        .detail-icon {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .detail-content {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .detail-lbl {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .detail-val {
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-val {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Skills section */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-badge {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+            cursor: help;
+            position: relative;
+        }
+
+        .skill-badge:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .skill-name {
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .skill-conf {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+        }
+
+        /* Timelines (Experience and Education) */
+        .timelines-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .timelines-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .timeline-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .timeline-title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 8px;
+        }
+
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            padding-left: 12px;
+            border-left: 2px solid rgba(255, 255, 255, 0.05);
+            margin-left: 6px;
+        }
+
+        .timeline-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -19px;
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--bg-base);
+            border: 2px solid var(--primary);
+        }
+
+        .timeline-role {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .timeline-org {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .timeline-date {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .timeline-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin-top: 4px;
+            background: rgba(255, 255, 255, 0.01);
+            padding: 6px 8px;
+            border-radius: 4px;
+        }
+
+        /* Provenance Section */
+        .provenance-section {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 16px;
+        }
+
+        .provenance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .provenance-title {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .provenance-toggle-icon {
+            transition: var(--transition-smooth);
+        }
+
+        .provenance-header.collapsed .provenance-toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .provenance-body {
+            margin-top: 12px;
+            overflow-x: auto;
+            max-height: 250px;
+            transition: var(--transition-smooth);
+        }
+
+        .provenance-header.collapsed + .provenance-body {
+            display: none;
+        }
+
+        .provenance-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            text-align: left;
+        }
+
+        .provenance-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .provenance-table td {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            color: var(--text-secondary);
+        }
+
+        .provenance-table tr:hover td {
+            background: rgba(255, 255, 255, 0.01);
+            color: #fff;
+        }
+
+        .provenance-badge-source {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .src-ats_json { background: rgba(52, 211, 153, 0.1); color: #34d399; }
+        .src-recruiter_csv { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+        .src-resume_pdf { background: rgba(96, 165, 250, 0.1); color: #60a5fa; }
+        .src-recruiter_notes { background: rgba(248, 113, 113, 0.1); color: #f87171; }
+
+        /* JSON View */
+        .json-container {
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .json-code {
+            flex-grow: 1;
+            background: #06090f;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            color: #34d399;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.5;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .btn-copy {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+            transition: var(--transition-smooth);
+        }
+
+        .btn-copy:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* Warnings Panel */
+        .warnings-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .warning-card {
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 4px solid var(--warning);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .warning-card-icon {
+            color: var(--warning);
+            margin-top: 2px;
+        }
+
+        .warning-card-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .warning-card-text {
+            font-size: 0.85rem;
+            color: #fff;
+            line-height: 1.4;
+        }
+
+        .no-warnings {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-muted);
+            border: 1px dashed rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .no-warnings svg {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 12px;
+            fill: currentColor;
+        }
+
+        .no-warnings-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #10b981;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 999;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .btn-delete-file {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 4px;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+        .btn-delete-file:hover {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                    </svg>
+                </div>
+                <div class="logo-title">Candidate Parser</div>
+            </div>
+
+            <!-- Input files list -->
+            <div class="input-group">
+                <div class="section-title">
+                    <span>Input Sources</span>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <span id="selected-count" style="font-size: 0.75rem; text-transform: none; color: var(--primary);">0 selected</span>
+                        <button class="btn-tiny" id="btn-clear-uploads" style="display: none; padding: 2px 6px;">Clear Uploads</button>
+                    </div>
+                </div>
+                
+                <div id="inputs-list" style="display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Upload drag and drop -->
+            <div class="upload-zone" id="upload-zone">
+                <input type="file" id="file-uploader" multiple style="display: none;">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                </svg>
+                <div class="upload-text">Upload Custom Resume/Data</div>
+                <div class="upload-subtext">PDF, DOCX, CSV, JSON, TXT</div>
+            </div>
+
+            <!-- Custom config projection -->
+            <div class="config-panel">
+                <div class="config-header">
+                    <div class="section-title" style="margin-bottom: 0;">Projection Config</div>
+                    <div class="config-actions">
+                        <button class="btn-tiny" id="btn-load-example">Load Example</button>
+                        <button class="btn-tiny" id="btn-clear-config">Reset</button>
+                    </div>
+                </div>
+                <div class="config-editor-container">
+                    <textarea class="config-editor" id="config-editor" placeholder="{} (Default canonical schema)"></textarea>
+                    <div class="config-status" id="config-status">JSON is malformed</div>
+                </div>
+            </div>
+
+            <!-- Execute -->
+            <button class="btn-run" id="btn-run">
+                <div class="spinner"></div>
+                <span class="btn-run-text">Run Pipeline</span>
+            </button>
+        </aside>
+
+        <!-- MAIN WINDOW -->
+        <main class="main-content">
+            
+            <!-- Top Header -->
+            <header class="header-bar">
+                <div class="tab-bar">
+                    <button class="tab-btn active" data-tab="profiles">Candidate Profiles</button>
+                    <button class="tab-btn" data-tab="json">Raw JSON</button>
+                    <button class="tab-btn" data-tab="warnings" id="tab-warnings-title">Warnings (0)</button>
+                </div>
+
+                <div class="pipeline-status">
+                    <div class="status-dot"></div>
+                    <span>Ready</span>
+                </div>
+            </header>
+
+            <!-- Working Panel -->
+            <div class="workspace-panel">
+                
+                <!-- Welcome/Empty State -->
+                <div class="welcome-view" id="welcome-view">
+                    <div class="welcome-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="welcome-title">Candidate Data Transformer</h3>
+                    <p class="welcome-desc">Select input sources in the sidebar, modify the output projection schema if desired, and click "Run Pipeline" to build canonical candidate profiles.</p>
+                </div>
+
+                <!-- 1. PROFILES TAB -->
+                <section class="tab-panel" id="panel-profiles">
+                    <div class="profiles-grid" id="profiles-grid"></div>
+                </section>
+
+                <!-- 2. RAW JSON TAB -->
+                <section class="tab-panel" id="panel-json">
+                    <div class="json-container">
+                        <button class="btn-copy" id="btn-copy">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                            </svg>
+                            Copy to Clipboard
+                        </button>
+                        <pre class="json-code" id="json-output">// Run pipeline to view JSON output</pre>
+                    </div>
+                </section>
+
+                <!-- 3. WARNINGS TAB -->
+                <section class="tab-panel" id="panel-warnings">
+                    <div class="warnings-panel" id="warnings-list">
+                        <div class="no-warnings">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            <h4 class="no-warnings-title">No Warnings Reported</h4>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+        
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">Profiles copied to clipboard!</div>
+
+    <!-- JS Logic -->
+    <script>
+        const inputsList = document.getElementById('inputs-list');
+        const uploadZone = document.getElementById('upload-zone');
+        const fileUploader = document.getElementById('file-uploader');
+        const configEditor = document.getElementById('config-editor');
+        const configStatus = document.getElementById('config-status');
+        const btnLoadExample = document.getElementById('btn-load-example');
+        const btnClearConfig = document.getElementById('btn-clear-config');
+        const btnRun = document.getElementById('btn-run');
+        const btnCopy = document.getElementById('btn-copy');
+        const toast = document.getElementById('toast');
+        const selectedCountEl = document.getElementById('selected-count');
+
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        const welcomeView = document.getElementById('welcome-view');
+        const profilesGrid = document.getElementById('profiles-grid');
+        const jsonOutput = document.getElementById('json-output');
+        const warningsList = document.getElementById('warnings-list');
+        const tabWarningsTitle = document.getElementById('tab-warnings-title');
+        const pipelineStatusText = document.querySelector('.pipeline-status span');
+
+        let availableInputs = [];
+        let selectedInputs = new Set();
+        let lastResult = null;
+
+        // Fetch inputs from server
+        async function fetchInputs() {
+            try {
+                const response = await fetch('/api/inputs');
+                if (!response.ok) throw new Error('Failed to fetch inputs');
+                availableInputs = await response.ok ? await response.json() : [];
+                renderInputs();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Render Inputs list in sidebar
+        function renderInputs() {
+            inputsList.innerHTML = '';
+            let hasUploads = false;
+            availableInputs.forEach((input) => {
+                if (input.type === 'upload') hasUploads = true;
+                const isSelected = selectedInputs.has(input.name);
+                const sizeKb = (input.size / 1024).toFixed(2);
+                
+                const item = document.createElement('div');
+                item.className = `input-item ${isSelected ? 'selected' : ''}`;
+                item.dataset.name = input.name;
+                
+                // Get display name (without path)
+                const baseName = input.name.split('/').pop();
+                
+                item.innerHTML = `
+                    <div class="checkbox-custom" onclick="event.stopPropagation(); toggleInput('${input.name.replace(/'/g, "\\'")}')">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    </div>
+                    <div class="file-info" onclick="toggleInput('${input.name.replace(/'/g, "\\'")}')">
+                        <div class="file-name" title="${input.name}">${baseName}</div>
+                        <div class="file-meta">
+                            <span>${sizeKb} KB</span>
+                            <span class="source-tag tag-${input.type}">${input.type}</span>
+                        </div>
+                    </div>
+                    ${input.type === 'upload' ? `
+                        <button class="btn-delete-file" onclick="event.stopPropagation(); deleteUploadedFile('${input.name.replace(/'/g, "\\'")}')" title="Delete uploaded file">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                            </svg>
+                        </button>
+                    ` : ''}
+                `;
+                
+                inputsList.appendChild(item);
+            });
+            updateSelectedCount();
+
+            const btnClearUploads = document.getElementById('btn-clear-uploads');
+            if (btnClearUploads) {
+                btnClearUploads.style.display = hasUploads ? 'inline-block' : 'none';
+            }
+        }
+
+        async function deleteUploadedFile(name) {
+            if (!confirm(`Are you sure you want to delete this uploaded file?`)) return;
+            try {
+                const res = await fetch('/api/delete-file', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showToast('File deleted successfully');
+                    selectedInputs.delete(name);
+                    resetUIState();
+                    await fetchInputs();
+                } else {
+                    alert('Delete failed: ' + result.error);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error deleting file: ' + err.message);
+            }
+        }
+
+        async function clearAllUploads() {
+            if (!confirm('Are you sure you want to clear all custom uploaded files?')) return;
+            try {
+                const res = await fetch('/api/clear-uploads', { method: 'POST' });
+                const result = await res.json();
+                if (result.success) {
+                    showToast('Cleared all uploaded files');
+                    // Remove all uploaded files from selection
+                    availableInputs.forEach(input => {
+                        if (input.type === 'upload') {
+                            selectedInputs.delete(input.name);
+                        }
+                    });
+                    resetUIState();
+                    await fetchInputs();
+                } else {
+                    alert('Clear failed: ' + result.error);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error clearing files: ' + err.message);
+            }
+        }
+
+        function resetUIState() {
+            // Reset main panels to welcome screen if everything is clean
+            welcomeView.style.display = 'flex';
+            document.getElementById('panel-profiles').classList.remove('active');
+            document.getElementById('panel-json').classList.remove('active');
+            document.getElementById('panel-warnings').classList.remove('active');
+            
+            // Activate the welcome / original state
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.tab-btn[data-tab="profiles"]').classList.add('active');
+            jsonOutput.textContent = '// Run pipeline to view JSON output';
+            profilesGrid.innerHTML = '';
+            warningsList.innerHTML = `
+                <div class="no-warnings">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    <h4 class="no-warnings-title">No Warnings Reported</h4>
+                </div>
+            `;
+            tabWarningsTitle.textContent = 'Warnings (0)';
+        }
+
+        function toggleInput(name) {
+            if (selectedInputs.has(name)) {
+                selectedInputs.delete(name);
+            } else {
+                selectedInputs.add(name);
+            }
+            renderInputs();
+        }
+
+        function updateSelectedCount() {
+            selectedCountEl.textContent = `${selectedInputs.size} selected`;
+        }
+
+        // Initialize state
+        async function init() {
+            await fetchInputs();
+            // Automatically select all files by default
+            availableInputs.forEach(input => {
+                selectedInputs.add(input.name);
+            });
+            renderInputs();
+
+            // Load example config on start
+            loadExampleConfig();
+        }
+
+        // Load example config from server
+        async function loadExampleConfig() {
+            try {
+                const res = await fetch('/api/example-config');
+                const config = await res.json();
+                configEditor.value = JSON.stringify(config, null, 2);
+                validateConfig();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Config validation
+        function validateConfig() {
+            const val = configEditor.value.trim();
+            if (!val) {
+                configStatus.className = 'config-status valid';
+                configStatus.textContent = 'Using default canonical schema';
+                configEditor.style.borderColor = '';
+                return true;
+            }
+            try {
+                JSON.parse(val);
+                configStatus.className = 'config-status valid';
+                configStatus.textContent = 'JSON configuration valid';
+                configEditor.style.borderColor = 'var(--secondary)';
+                return true;
+            } catch (err) {
+                configStatus.className = 'config-status error';
+                configStatus.textContent = `Malformed JSON: ${err.message}`;
+                configEditor.style.borderColor = 'var(--danger)';
+                return false;
+            }
+        }
+
+        configEditor.addEventListener('input', validateConfig);
+        btnLoadExample.addEventListener('click', loadExampleConfig);
+        btnClearConfig.addEventListener('click', () => {
+            configEditor.value = '';
+            validateConfig();
+        });
+
+        const btnClearUploads = document.getElementById('btn-clear-uploads');
+        if (btnClearUploads) {
+            btnClearUploads.addEventListener('click', clearAllUploads);
+        }
+
+        // Tabs
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.dataset.tab;
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabPanels.forEach(p => p.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(`panel-${targetTab}`).classList.add('active');
+            });
+        });
+
+        // Copy button
+        btnCopy.addEventListener('click', () => {
+            navigator.clipboard.writeText(jsonOutput.textContent);
+            showToast('JSON copied to clipboard!');
+        });
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Drag & drop file uploads
+        uploadZone.addEventListener('click', () => fileUploader.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--primary)';
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = '';
+        });
+        uploadZone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '';
+            if (e.dataTransfer.files.length) {
+                await uploadFiles(e.dataTransfer.files);
+            }
+        });
+        fileUploader.addEventListener('change', async () => {
+            if (fileUploader.files.length) {
+                await uploadFiles(fileUploader.files);
+            }
+        });
+
+        async function uploadFiles(files) {
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+            
+            pipelineStatusText.textContent = 'Uploading...';
+            try {
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+                
+                if (result.success && result.files) {
+                    showToast(`Successfully uploaded ${result.files.length} file(s)`);
+                    
+                    // Add newly uploaded files to available files
+                    result.files.forEach(f => {
+                        // Avoid duplicates
+                        if (!availableInputs.some(existing => existing.name === f.name)) {
+                            availableInputs.push(f);
+                        }
+                        // Check them automatically
+                        selectedInputs.add(f.name);
+                    });
+                    renderInputs();
+                } else {
+                    alert('Upload failed: ' + (result.error || 'Unknown error'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Upload error: ' + err.message);
+            } finally {
+                pipelineStatusText.textContent = 'Ready';
+            }
+        }
+
+        // Run Pipeline
+        btnRun.addEventListener('click', async () => {
+            if (selectedInputs.size === 0) {
+                alert('Please select at least one input source file.');
+                return;
+            }
+            if (!validateConfig()) {
+                alert('Please fix configuration JSON errors before running.');
+                return;
+            }
+
+            document.body.classList.add('loading');
+            btnRun.disabled = true;
+            pipelineStatusText.textContent = 'Processing...';
+
+            let configObj = {};
+            if (configEditor.value.trim()) {
+                configObj = JSON.parse(configEditor.value);
+            }
+
+            try {
+                const response = await fetch('/api/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        inputs: Array.from(selectedInputs),
+                        config: configObj
+                    })
+                });
+
+                if (!response.ok) {
+                    const errPayload = await response.json();
+                    throw new Error(errPayload.error || 'Transformation failed');
+                }
+
+                lastResult = await response.json();
+                renderResults(lastResult);
+            } catch (err) {
+                console.error(err);
+                alert('Error running pipeline: ' + err.message);
+            } finally {
+                document.body.classList.remove('loading');
+                btnRun.disabled = false;
+                pipelineStatusText.textContent = 'Ready';
+            }
+        });
+
+        // Render pipeline outputs (Cards, JSON, Warnings)
+        function renderResults(result) {
+            welcomeView.style.display = 'none';
+            
+            // 1. JSON tab
+            jsonOutput.textContent = JSON.stringify(result.profiles, null, 2);
+
+            // 2. Warnings tab
+            renderWarnings(result.warnings);
+
+            // 3. Profiles tab
+            renderProfiles(result.profiles);
+
+            // Make Profiles panel active
+            document.querySelector('.tab-btn[data-tab="profiles"]').click();
+        }
+
+        function renderWarnings(warnings) {
+            const count = warnings ? warnings.length : 0;
+            tabWarningsTitle.textContent = `Warnings (${count})`;
+            
+            if (count === 0) {
+                warningsList.innerHTML = `
+                    <div class="no-warnings">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        <h4 class="no-warnings-title">No Warnings Reported</h4>
+                    </div>
+                `;
+            } else {
+                warningsList.innerHTML = warnings.map(w => `
+                    <div class="warning-card">
+                        <div class="warning-card-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                        </div>
+                        <div class="warning-card-text">${escapeHtml(w)}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderProfiles(profiles) {
+            profilesGrid.innerHTML = '';
+            
+            if (!profiles || profiles.length === 0) {
+                profilesGrid.innerHTML = `
+                    <div class="no-warnings" style="grid-column: 1/-1;">
+                        <h4 class="no-warnings-title">No candidates detected in the selected source files.</h4>
+                    </div>
+                `;
+                return;
+            }
+
+            profiles.forEach((profile, idx) => {
+                const card = document.createElement('div');
+                card.className = 'profile-card';
+                
+                // Determine confidence badge color
+                const overallConfidence = profile.overall_confidence !== undefined ? profile.overall_confidence : null;
+                let confClass = 'conf-med';
+                let confLabel = 'Medium';
+                if (overallConfidence !== null) {
+                    if (overallConfidence >= 0.8) {
+                        confClass = 'conf-high';
+                        confLabel = 'High';
+                    } else if (overallConfidence < 0.5) {
+                        confClass = 'conf-low';
+                        confLabel = 'Low';
+                    }
+                }
+
+                // Render skills
+                // Note: project.py might have transformed skills to list of strings under custom config,
+                // or keep them as list of dicts. We handle both cases gracefully!
+                let skillsHtml = '';
+                if (profile.skills && Array.isArray(profile.skills)) {
+                    skillsHtml = profile.skills.map(s => {
+                        if (typeof s === 'string') {
+                            return `<div class="skill-badge"><span class="skill-name">${escapeHtml(s)}</span></div>`;
+                        } else if (s && typeof s === 'object') {
+                            const name = s.name || '';
+                            const conf = s.confidence !== undefined ? (s.confidence * 100).toFixed(0) + '%' : '';
+                            const sources = s.sources ? s.sources.join(', ') : '';
+                            const tooltipText = sources ? `Source(s): ${sources}` : '';
+                            return `
+                                <div class="skill-badge" title="${escapeHtml(tooltipText)}">
+                                    <span class="skill-name">${escapeHtml(name)}</span>
+                                    ${conf ? `<span class="skill-conf">${conf}</span>` : ''}
+                                </div>
+                            `;
+                        }
+                        return '';
+                    }).join('');
+                }
+
+                // Gather list fields (for emails, phones, links)
+                // Note: custom config might rename or map fields, so we fallback gracefully
+                const emails = Array.isArray(profile.emails) ? profile.emails : (profile.primary_email ? [profile.primary_email] : []);
+                const phones = Array.isArray(profile.phones) ? profile.phones : (profile.phone ? [profile.phone] : []);
+                const links = Array.isArray(profile.links) ? profile.links : [];
+                
+                // Render work experience timeline
+                let expHtml = '';
+                if (profile.experience && Array.isArray(profile.experience) && profile.experience.length > 0) {
+                    expHtml = profile.experience.map(e => `
+                        <div class="timeline-item">
+                            <div class="timeline-role">${escapeHtml(e.title || 'Role')}</div>
+                            <div class="timeline-org">${escapeHtml(e.company || 'Company')}</div>
+                            <div class="timeline-date">${escapeHtml(e.start || 'N/A')} — ${escapeHtml(e.end || 'Present')}</div>
+                            ${e.summary ? `<div class="timeline-desc">${escapeHtml(e.summary)}</div>` : ''}
+                        </div>
+                    `).join('');
+                } else {
+                    expHtml = '<div style="color: var(--text-muted); font-size: 0.8rem;">No experience timeline available</div>';
+                }
+
+                // Render education history
+                let eduHtml = '';
+                if (profile.education && Array.isArray(profile.education) && profile.education.length > 0) {
+                    eduHtml = profile.education.map(e => `
+                        <div class="timeline-item">
+                            <div class="timeline-role">${escapeHtml(e.degree || 'Degree')}</div>
+                            <div class="timeline-org">${escapeHtml(e.institution || 'Institution')}</div>
+                            <div class="timeline-date">Graduated: ${escapeHtml(e.end_year || 'N/A')}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    eduHtml = '<div style="color: var(--text-muted); font-size: 0.8rem;">No education history available</div>';
+                }
+
+                // Render provenance details
+                let provHtml = '';
+                if (profile.provenance && Array.isArray(profile.provenance)) {
+                    provHtml = `
+                        <div class="provenance-section">
+                            <div class="provenance-header collapsed" id="prov-header-${idx}">
+                                <div class="provenance-title">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                                    </svg>
+                                    Audit / Provenance Logs
+                                </div>
+                                <svg class="provenance-toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="var(--text-muted)">
+                                    <path d="M7 10l5 5 5-5z"/>
+                                </svg>
+                            </div>
+                            <div class="provenance-body">
+                                <table class="provenance-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Field</th>
+                                            <th>Source File</th>
+                                            <th>Extraction Rule / Path</th>
+                                            <th>Raw Merged Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${profile.provenance.map(p => `
+                                            <tr>
+                                                <td style="font-weight: 500; color: #fff;">${escapeHtml(p.field)}</td>
+                                                <td><span class="provenance-badge-source src-${p.source}">${escapeHtml(p.source)}</span></td>
+                                                <td><code style="font-family: var(--font-mono); font-size: 0.7rem;">${escapeHtml(p.method)}</code></td>
+                                                <td style="word-break: break-all;">${escapeHtml(p.value !== null && typeof p.value === 'object' ? JSON.stringify(p.value) : String(p.value))}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="profile-header">
+                        <div class="profile-header-left">
+                            <h2 class="candidate-name">${escapeHtml(profile.full_name || 'Anonymous Candidate')}</h2>
+                            <div class="candidate-headline">${escapeHtml(profile.headline || 'Software Engineer')}</div>
+                            ${links.length > 0 ? `
+                                <div class="candidate-social-links" style="display: flex; gap: 8px; margin-top: 8px;">
+                                    ${links.map(l => {
+                                        const isGithub = l.toLowerCase().includes('github.com');
+                                        const isLinkedin = l.toLowerCase().includes('linkedin.com');
+                                        let icon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>';
+                                        let label = 'Portfolio';
+                                        let badgeColor = 'rgba(255,255,255,0.06)';
+                                        let textColor = 'var(--text-secondary)';
+                                        
+                                        if (isGithub) {
+                                            icon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482C19.138 20.193 22 16.44 22 12.017 22 6.484 17.522 2 12 2z"/></svg>';
+                                            label = 'GitHub';
+                                            badgeColor = 'rgba(36, 41, 47, 0.4)';
+                                            textColor = '#fff';
+                                        } else if (isLinkedin) {
+                                            icon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>';
+                                            label = 'LinkedIn';
+                                            badgeColor = 'rgba(10, 102, 194, 0.15)';
+                                            textColor = '#0a66c2';
+                                        }
+                                        
+                                        return `
+                                            <a href="${escapeHtml(l)}" target="_blank" class="social-link-badge" style="
+                                                background: ${badgeColor};
+                                                border: 1px solid rgba(255, 255, 255, 0.08);
+                                                border-radius: 6px;
+                                                padding: 4px 10px;
+                                                font-size: 0.75rem;
+                                                font-weight: 500;
+                                                color: ${textColor};
+                                                text-decoration: none;
+                                                display: inline-flex;
+                                                align-items: center;
+                                                gap: 6px;
+                                                transition: var(--transition-smooth);
+                                            " onmouseover="this.style.transform='translateY(-1px)'; this.style.borderColor='var(--primary)'" onmouseout="this.style.transform='none'; this.style.borderColor='rgba(255, 255, 255, 0.08)'">
+                                                ${icon}
+                                                <span>${label}</span>
+                                            </a>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                        ${overallConfidence !== null ? `
+                            <div class="profile-header-right">
+                                <div class="confidence-indicator">
+                                    <div class="confidence-label">Confidence</div>
+                                    <div class="confidence-badge ${confClass}">
+                                        ${(overallConfidence * 100).toFixed(0)}% (${confLabel})
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Contact Details -->
+                    <div class="details-row">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-lbl">Email</span>
+                                <span class="detail-val" title="${escapeHtml(emails.join(', '))}">
+                                    ${emails.length > 0 ? escapeHtml(emails[0]) : '<span style="color:var(--text-muted)">None</span>'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-lbl">Phone</span>
+                                <span class="detail-val">
+                                    ${phones.length > 0 ? escapeHtml(phones[0]) : '<span style="color:var(--text-muted)">None</span>'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-lbl">Location</span>
+                                <span class="detail-val">
+                                    ${escapeHtml(profile.location || 'Not Specified')}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm3.3 14.79L11 13.7V7h1.5v6.01l3.52 2.1-0.73 1.28z"/></svg>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-lbl">Experience</span>
+                                <span class="detail-val">
+                                    ${profile.years_experience !== undefined && profile.years_experience !== null ? escapeHtml(profile.years_experience) + ' YOE' : '<span style="color:var(--text-muted)">None</span>'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills -->
+                    ${skillsHtml ? `
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            <div class="timeline-title" style="border:none; padding:0; margin:0;">Canonical Skills</div>
+                            <div class="skills-container">${skillsHtml}</div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Timelines -->
+                    <div class="timelines-container">
+                        <div class="timeline-section">
+                            <div class="timeline-title">Experience Timeline</div>
+                            <div class="timeline-list">${expHtml}</div>
+                        </div>
+                        <div class="timeline-section">
+                            <div class="timeline-title">Education History</div>
+                            <div class="timeline-list">${eduHtml}</div>
+                        </div>
+                    </div>
+
+                    <!-- Provenance Table -->
+                    ${provHtml}
+                `;
+                
+                profilesGrid.appendChild(card);
+                
+                // Add event listener to collapse/expand provenance table
+                const provHeader = card.querySelector(`.provenance-header`);
+                if (provHeader) {
+                    provHeader.addEventListener('click', () => {
+                        provHeader.classList.toggle('collapsed');
+                    });
+                }
+            });
+        }
+
+        // Helper to escape HTML tags
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return str;
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Load init configuration
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

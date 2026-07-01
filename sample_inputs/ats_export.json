@@ -1,0 +1,26 @@
+[
+  {
+    "candidate_name": "Alex Carter",
+    "contact_email": "alex.carter.dev@gmail.com",
+    "contact_numbers": ["+91-9123456789"],
+    "current_title": "Senior Software Architect",
+    "skills": ["JS", "React.js", "node", "MongoDB", "Python"],
+    "work_history": [
+      {
+        "employer": "TechInnovate Solutions",
+        "designation": "Staff Engineer",
+        "from": "2024-06",
+        "to": "present",
+        "description": "Architecting enterprise-scale cloud platforms and microservices."
+      }
+    ],
+    "edu_history": [
+      {
+        "school": "Indian Institute of Technology, Madras",
+        "degree": "B.Tech",
+        "field_of_study": "Computer Science and Engineering",
+        "year": 2025
+      }
+    ]
+  }
+]
